@@ -106,6 +106,48 @@ export async function updateUserRole(
   }
 }
 
+/** Admin sets a new password for another user (no email reset in this app). They change it themselves after signing in. */
+export async function resetUserPassword(
+  _previousState: unknown,
+  formData: FormData
+): Promise<{ ok: boolean; message: string }> {
+  try {
+    const admin = await requireDashboardAdmin();
+
+    const userId = formData.get("userId") as string;
+    const newPassword = formData.get("newPassword") as string;
+
+    if (!userId || !newPassword) {
+      return { ok: false, message: "New password is required" };
+    }
+
+    if (userId === admin.id) {
+      return { ok: false, message: "Use Change password to update your own password" };
+    }
+
+    if (newPassword.length < 8) {
+      return { ok: false, message: "Password must be at least 8 characters" };
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      return { ok: false, message: "User not found" };
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: await bcrypt.hash(newPassword, 10) },
+    });
+
+    return { ok: true, message: `Password reset for ${user.name}. Share it with them privately.` };
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : "Failed to reset password",
+    };
+  }
+}
+
 export async function changePassword(
   _previousState: unknown,
   formData: FormData
