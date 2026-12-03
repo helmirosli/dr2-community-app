@@ -3,10 +3,9 @@ import { Lock, Users } from "lucide-react";
 import { AdminPage, PageHeader } from "@/app/components/page-header";
 import type { getDictionary } from "@/lib/i18n";
 import { ChangePasswordForm } from "./change-password-form";
-import { DeleteUserButton } from "./delete-user-button";
 import { ROLES } from "./roles";
 import { UserForm } from "./user-form";
-import { UserRoleSelect } from "./user-role-select";
+import { UserActions } from "./user-actions";
 
 type Person = { id: string; name: string; email: string; role: string };
 
@@ -96,16 +95,13 @@ export function SettingsView({ t, currentUser, passwordHash, users }: SettingsVi
                     </p>
                     <p className="truncate text-xs text-[var(--ink-2)]">{user.email}</p>
                   </div>
-                  <div className="ml-auto flex items-center gap-1">
-                    {isMe ? (
+                  {isMe ? (
+                    <div className="ml-auto">
                       <RoleChip role={user.role} />
-                    ) : (
-                      <>
-                        <UserRoleSelect userId={user.id} currentRole={user.role} />
-                        <DeleteUserButton userId={user.id} userName={user.name} />
-                      </>
-                    )}
-                  </div>
+                    </div>
+                  ) : (
+                    <UserActions userId={user.id} userName={user.name} currentRole={user.role} />
+                  )}
                 </li>
               );
             })}
